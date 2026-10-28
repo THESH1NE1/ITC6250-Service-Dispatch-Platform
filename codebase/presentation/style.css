@@ -1,0 +1,22 @@
+:root {
+    --bg-light: #f4f4f9; --text-light: #333333; --nu-red: #c8102e;
+}
+body { font-family: sans-serif; background-color: var(--bg-light); color: var(--text-light); margin: 0; }
+header { background-color: var(--nu-red); color: white; text-align: center; padding: 2rem 1rem; }
+main { max-width: 900px; margin: 20px auto; padding: 0 20px; }
+section { background: white; margin-bottom: 20px; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+form { display: flex; flex-direction: column; gap: 10px; }
+input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+button { padding: 10px; background-color: var(--nu-red); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+button:hover { background-color: #a00d24; }
+.project-card, .github-card { border: 1px solid #ddd; padding: 15px; margin-top: 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+.github-card { background-color: #f8f9fa; border-left: 4px solid #333; }
+.badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; margin-right: 6px; margin-top: 6px; }
+.badge-ai { background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+.badge-assignee { background-color: #f3e5f5; color: #4a148c; border: 1px solid #ce93d8; }
+.badge-status { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+.badge-approved { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.action-btns { display: flex; flex-direction: column; gap: 6px; min-width: 140px; }
+.advance-btn { background-color: #28a745; color: white; padding: 6px 10px; font-size: 0.85rem; }
+.edit-btn { background-color: #007bff; color: white; padding: 6px 10px; font-size: 0.85rem; }
+.delete-btn { background-color: #dc3545; color: white; padding: 6px 10px; font-size: 0.85rem; }

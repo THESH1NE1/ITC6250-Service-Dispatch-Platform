@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rongqi Wei - Portfolio & Service Dispatch V6 (LCNC + iBPM)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header role="banner">
+        <h1>Rongqi Wei</h1>
+        <p>M.S. in Informatics | Version 6: LCNC Implementation & AI-Powered iBPM Workflows</p>
+    </header>
+
+    <main role="main">
+        <!-- External API Integration (Replicated from V5) -->
+        <section id="external-api" aria-labelledby="github-heading">
+            <h2 id="github-heading">External Integration: GitHub Activity</h2>
+            <button id="fetch-github-btn">Fetch Latest GitHub Repos (GET)</button>
+            <div id="github-container"></div>
+        </section>
+
+        <!-- Internal CRUD & iBPM Trigger -->
+        <section id="add-project-section" aria-labelledby="add-heading">
+            <h2 id="add-heading">Submit Ticket / Project (Triggers n8n AI iBPM Workflow)</h2>
+            <form id="add-project-form">
+                <input type="hidden" id="edit-id" value="" />
+                <input type="text" id="title" placeholder="Request / Project Title" required />
+                <input type="text" id="description" placeholder="Detailed Description (AI will analyze urgency & route task)" required />
+                <button type="submit" id="submit-btn">Submit & Trigger AI Workflow (POST)</button>
+                <button type="button" id="cancel-edit-btn" style="display:none; background-color: #6c757d;">Cancel Edit</button>
+            </form>
+        </section>
+
+        <!-- Multi-Participant Workflow & Database View -->
+        <section id="projects" aria-labelledby="projects-heading">
+            <h2 id="projects-heading">Live LCNC Database & iBPM Multi-Participant Tracker</h2>
+            <div id="projects-container">
+                <p>Loading workflow state...</p>
+            </div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

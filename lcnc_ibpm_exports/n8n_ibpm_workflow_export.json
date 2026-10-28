@@ -1,0 +1,45 @@
+{
+  "name": "Intelligent_Service_Dispatch_iBPM_Workflow_V6",
+  "nodes": [
+    {
+      "name": "Bubble_Airtable_Webhook_Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        100,
+        200
+      ]
+    },
+    {
+      "name": "OpenAI_NLP_Ticket_Classifier",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        350,
+        200
+      ]
+    },
+    {
+      "name": "Human_In_The_Loop_Urgency_Router",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        600,
+        200
+      ]
+    },
+    {
+      "name": "Assign_Technician_Airtable_Update",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        850,
+        120
+      ]
+    },
+    {
+      "name": "Supervisor_Escalation_Alert",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        850,
+        280
+      ]
+    }
+  ]
+}
