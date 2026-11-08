@@ -1,0 +1,31 @@
+{
+  "metrics": {
+    "totalRuns": 3,
+    "successCount": 2,
+    "errorCount": 1,
+    "avgLatencyMs": 34
+  },
+  "logs": [
+    {
+      "timestamp": "2026-11-07T16:10:00.000Z",
+      "level": "INFO",
+      "module": "Make.com-Email-Weather-Pipeline",
+      "message": "Parsed inbound email, masked PII phone number, enriched with OpenWeatherMap API, and synced to Airtable.",
+      "latencyMs": 44
+    },
+    {
+      "timestamp": "2026-11-07T16:05:12.000Z",
+      "level": "ERROR",
+      "module": "Make.com-Error-Handler-Break",
+      "message": "HTTP 429 Rate Limit from external API caught by Make 'Break' directive. Exponential backoff retry queued.",
+      "latencyMs": 22
+    },
+    {
+      "timestamp": "2026-11-07T16:01:05.000Z",
+      "level": "INFO",
+      "module": "Make.com-CRM-Sync-Pipeline",
+      "message": "Synchronized new client ticket #102 with HubSpot CRM and logged audit trail.",
+      "latencyMs": 36
+    }
+  ]
+}

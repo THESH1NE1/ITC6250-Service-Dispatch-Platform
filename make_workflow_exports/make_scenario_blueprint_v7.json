@@ -1,0 +1,46 @@
+{
+  "name": "Intelligent_Service_Dispatch_V7_Make_Scenario",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "label": "Inbound Client Email / App Webhook Trigger"
+    },
+    {
+      "id": 2,
+      "module": "util:TextParser",
+      "label": "Regex PII Redaction & JSON Normalization"
+    },
+    {
+      "id": 3,
+      "module": "openai:CreateCompletion",
+      "label": "AI Categorization & Urgency Triage"
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "label": "External OpenWeatherMap REST API Fetch",
+      "errorHandler": "Break_Retry_3x_ExponentialBackoff"
+    },
+    {
+      "id": 5,
+      "module": "builtin:BasicRouter",
+      "label": "Conditional Router: Standard vs. Weather/Security Hold"
+    },
+    {
+      "id": 6,
+      "module": "airtable:ActionCreateRecord",
+      "label": "Push Enriched Record to Dispatch DB"
+    },
+    {
+      "id": 7,
+      "module": "hubspotcrm:CreateDeal",
+      "label": "Outbound CRM Synchronization"
+    },
+    {
+      "id": 8,
+      "module": "datastore:AddRecord",
+      "label": "Execution Telemetry & Error Audit Logger"
+    }
+  ]
+}

@@ -1,29 +1,24 @@
 [
   {
-    "id": 1,
-    "title": "AWS Disaster Recovery & Security Outage",
-    "description": "Urgent Pilot Light failover and IAM security policy validation.",
+    "id": 101,
+    "title": "Exterior Commercial Window Dispatch #101",
+    "description": "Urgent outdoor high-rise window cleaning requested for client [REDACTED-PHONE].",
+    "aiCategory": "Exterior Maintenance Dispatch",
+    "urgency": "High",
+    "assignedTo": "Dispatch Supervisor (Weather Hold Review)",
+    "workflowStatus": "Pending Weather Clearance",
+    "weatherCondition": "OpenWeather API: Rain Alert (Reschedule Advised)",
+    "crmSyncStatus": "HubSpot CRM Synced (200 OK)"
+  },
+  {
+    "id": 102,
+    "title": "AWS Cloud Database Migration & Backup",
+    "description": "Automated RDS snapshot verification and security compliance check.",
     "aiCategory": "Cloud & Security Ops",
     "urgency": "High",
-    "assignedTo": "Senior Cloud Architect (Human-in-the-Loop Review)",
-    "workflowStatus": "Pending Architect Approval"
-  },
-  {
-    "id": 2,
-    "title": "Automated Serverless Data Pipeline",
-    "description": "S3, Lambda, and DynamoDB ETL pipeline optimization.",
-    "aiCategory": "Data & Backend Engineering",
-    "urgency": "Medium",
-    "assignedTo": "Backend Lead (Rongqi)",
-    "workflowStatus": "In Progress (Technician Active)"
-  },
-  {
-    "id": 3,
-    "title": "Residential Cleaning Dispatch #402",
-    "description": "Standard bi-weekly deep clean scheduled for downtown Toronto client.",
-    "aiCategory": "General Service Dispatch",
-    "urgency": "Standard",
-    "assignedTo": "Archived (Audit Logged)",
-    "workflowStatus": "Completed"
+    "assignedTo": "Senior Cloud Architect (Rongqi)",
+    "workflowStatus": "In Progress (Technician Active)",
+    "weatherCondition": "Indoor / Cloud Ops (N/A)",
+    "crmSyncStatus": "HubSpot Stage: In-Progress"
   }
 ]

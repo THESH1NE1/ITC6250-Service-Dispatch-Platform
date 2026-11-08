@@ -3,41 +3,63 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rongqi Wei - Portfolio & Service Dispatch V6 (LCNC + iBPM)</title>
+    <title>Rongqi Wei - Service Dispatch V7 (Make.com Workflow & Data Logic)</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header role="banner">
         <h1>Rongqi Wei</h1>
-        <p>M.S. in Informatics | Version 6: LCNC Implementation & AI-Powered iBPM Workflows</p>
+        <p>M.S. in Informatics | Version 7: Make.com Integration Workflows, Data Transformation & Reliability Logging</p>
     </header>
 
     <main role="main">
-        <!-- External API Integration (Replicated from V5) -->
-        <section id="external-api" aria-labelledby="github-heading">
-            <h2 id="github-heading">External Integration: GitHub Activity</h2>
-            <button id="fetch-github-btn">Fetch Latest GitHub Repos (GET)</button>
+        <!-- External API & Make.com Inbound Email/CRM Simulator -->
+        <section id="integration-controls" aria-labelledby="integration-heading">
+            <h2 id="integration-heading">Make.com Automated Data Integration Triggers</h2>
+            <div class="trigger-grid">
+                <div class="trigger-box">
+                    <h3>Use Case 1: Inbound Email Parsing & Weather Enrichment</h3>
+                    <p>Simulates Make.com parsing an incoming client email, enriching with external Weather API data, transforming JSON, and pushing into the database.</p>
+                    <button id="simulate-email-btn">Simulate Inbound Email Webhook (Make.com)</button>
+                </div>
+                <div class="trigger-box">
+                    <h3>Use Case 2: External GitHub & CRM Sync</h3>
+                    <p>Fetches external repository activity and synchronizes ticket status with external HubSpot CRM webhook.</p>
+                    <button id="fetch-github-btn">Fetch External GitHub Repos (GET)</button>
+                    <button id="simulate-error-btn" style="background-color:#6c757d; margin-top:6px;">Test Make.com Error Handler (Malformed Payload)</button>
+                </div>
+            </div>
             <div id="github-container"></div>
         </section>
 
-        <!-- Internal CRUD & iBPM Trigger -->
+        <!-- Internal Ticket Submission & Make.com Outbound CRM Push -->
         <section id="add-project-section" aria-labelledby="add-heading">
-            <h2 id="add-heading">Submit Ticket / Project (Triggers n8n AI iBPM Workflow)</h2>
+            <h2 id="add-heading">Create Service Ticket (Triggers Make.com Data Transformation & CRM Sync)</h2>
             <form id="add-project-form">
                 <input type="hidden" id="edit-id" value="" />
-                <input type="text" id="title" placeholder="Request / Project Title" required />
-                <input type="text" id="description" placeholder="Detailed Description (AI will analyze urgency & route task)" required />
-                <button type="submit" id="submit-btn">Submit & Trigger AI Workflow (POST)</button>
+                <input type="text" id="title" placeholder="Client Name / Service Request Title" required />
+                <input type="text" id="description" placeholder="Raw Service Details (Make.com will sanitize PII, normalize & enrich)" required />
+                <button type="submit" id="submit-btn">Submit & Execute Make.com Pipeline (POST)</button>
                 <button type="button" id="cancel-edit-btn" style="display:none; background-color: #6c757d;">Cancel Edit</button>
             </form>
         </section>
 
-        <!-- Multi-Participant Workflow & Database View -->
+        <!-- Live Database & Enriched Workflow State -->
         <section id="projects" aria-labelledby="projects-heading">
-            <h2 id="projects-heading">Live LCNC Database & iBPM Multi-Participant Tracker</h2>
+            <h2 id="projects-heading">Synchronized Dispatch Database (Transformed & Enriched Records)</h2>
             <div id="projects-container">
-                <p>Loading workflow state...</p>
+                <p>Loading synchronized records...</p>
             </div>
+        </section>
+
+        <!-- Step 4: Robustness, Monitoring & Transparency Logs -->
+        <section id="monitoring-section" aria-labelledby="monitoring-heading">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 id="monitoring-heading" style="margin:0;">Workflow Monitoring, Error Handling & Execution Logs</h2>
+                <button id="refresh-logs-btn" style="padding:6px 12px; font-size:0.85rem;">Refresh Telemetry</button>
+            </div>
+            <div id="metrics-bar" class="metrics-bar"></div>
+            <div id="logs-container" class="logs-box"></div>
         </section>
     </main>
     <script src="script.js"></script>

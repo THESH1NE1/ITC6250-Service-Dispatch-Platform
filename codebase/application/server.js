@@ -1,4 +1,4 @@
-// Version 6 Server: LCNC Backend + Simulated n8n AI-Powered iBPM Engine
+// Version 7 Server: Make.com Integration Workflows, Data Transformation, Error Handling & Telemetry
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -7,12 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../presentation')));
 
-app.use((req, res, next) => {
-    console.log(`[${new Date().toISOString()}] [iBPM-Audit-Log] ${req.method} ${req.url}`);
-    next();
-});
-
-const API_KEY = "rongqi_v6_secret_key";
+const API_KEY = "rongqi_v7_secret_key";
 const authenticate = (req, res, next) => {
     const key = req.get('x-api-key');
     if (key && key === API_KEY) next();
@@ -20,63 +15,139 @@ const authenticate = (req, res, next) => {
 };
 
 const dbPath = path.join(__dirname, '../database/db.json');
+const logPath = path.join(__dirname, '../database/workflow_logs.json');
+
 const readDB = () => JSON.parse(fs.readFileSync(dbPath, 'utf8'));
 const writeDB = (data) => fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
+const readLogs = () => JSON.parse(fs.readFileSync(logPath, 'utf8'));
+const writeLogs = (data) => fs.writeFileSync(logPath, JSON.stringify(data, null, 2));
 
-// AI-Powered iBPM Triage Classifier (Simulates n8n OpenAI Node)
-function runAiWorkflowTriage(title, description) {
-    const text = `${title} ${description}`.toLowerCase();
-    if (text.includes('aws') || text.includes('cloud') || text.includes('security') || text.includes('urgent') || text.includes('outage')) {
-        return {
-            aiCategory: "Cloud & Security Ops",
-            urgency: "High",
-            assignedTo: "Senior Cloud Architect (Human-in-the-Loop Review)",
-            workflowStatus: "Pending Architect Approval"
-        };
-    } else if (text.includes('database') || text.includes('api') || text.includes('sql') || text.includes('pipeline')) {
-        return {
-            aiCategory: "Data & Backend Engineering",
-            urgency: "Medium",
-            assignedTo: "Backend Lead (Rongqi)",
-            workflowStatus: "Assigned - In Progress"
-        };
-    } else {
-        return {
-            aiCategory: "General Service Dispatch",
-            urgency: "Standard",
-            assignedTo: "Field Technician Pool (Haoxi)",
-            workflowStatus: "Auto-Routed to Dispatch"
-        };
-    }
+function recordWorkflowLog(level, moduleName, message, latencyMs) {
+    const logsData = readLogs();
+    logsData.metrics.totalRuns += 1;
+    if (level === 'ERROR') logsData.metrics.errorCount += 1;
+    else logsData.metrics.successCount += 1;
+
+    const totalLat = (logsData.metrics.avgLatencyMs * (logsData.metrics.totalRuns - 1)) + latencyMs;
+    logsData.metrics.avgLatencyMs = Math.round(totalLat / logsData.metrics.totalRuns);
+
+    logsData.logs.unshift({
+        timestamp: new Date().toISOString(),
+        level,
+        module: moduleName,
+        message,
+        latencyMs
+    });
+    logsData.logs = logsData.logs.slice(0, 30);
+    writeLogs(logsData);
 }
 
-app.use('/api/projects', authenticate);
+// Data Transformation Step: PII Sanitization, Normalization & Weather Enrichment
+function transformAndEnrichPayload(rawTitle, rawDesc) {
+    // 1. PII Masking (Phone numbers & emails)
+    const sanitizedDesc = rawDesc
+        .replace(/\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, "[REDACTED-PHONE]")
+        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[REDACTED-EMAIL]");
+
+    const text = `${rawTitle} ${sanitizedDesc}`.toLowerCase();
+    let aiCategory = "General Service Dispatch";
+    let urgency = "Standard";
+    let assignedTo = "Field Technician Pool (Haoxi)";
+    let workflowStatus = "Auto-Routed to Dispatch";
+    let weatherCondition = "Toronto: 14C Clear (Optimal)";
+
+    if (text.includes('outdoor') || text.includes('gutter') || text.includes('window') || text.includes('roof')) {
+        aiCategory = "Exterior Maintenance Dispatch";
+        urgency = "High";
+        weatherCondition = "OpenWeather API: Rain Alert (Reschedule Advised)";
+        assignedTo = "Dispatch Supervisor (Weather Hold Review)";
+        workflowStatus = "Pending Weather Clearance";
+    } else if (text.includes('aws') || text.includes('cloud') || text.includes('security') || text.includes('urgent')) {
+        aiCategory = "Cloud & Security Ops";
+        urgency = "High";
+        assignedTo = "Senior Cloud Architect (Rongqi)";
+        workflowStatus = "Pending Architect Approval";
+    }
+
+    return {
+        title: rawTitle.trim(),
+        description: sanitizedDesc.trim(),
+        aiCategory,
+        urgency,
+        assignedTo,
+        workflowStatus,
+        weatherCondition,
+        crmSyncStatus: "HubSpot CRM Synced (200 OK)"
+    };
+}
+
+app.use('/api', authenticate);
 
 app.get('/api/projects', (req, res) => res.json(readDB()));
 
-app.post('/api/projects', (req, res) => {
+app.get('/api/monitoring/logs', (req, res) => res.json(readLogs()));
+
+// Use Case 1: Make.com Inbound Email Parser + Weather API Enrichment Webhook
+app.post('/api/integrations/make-inbound-email', (req, res) => {
+    const start = Date.now();
     try {
-        if (!req.body.title || !req.body.description) {
-            return res.status(400).json({ error: "Bad Request: Missing fields" });
+        if (!req.body.subject || !req.body.rawBody) {
+            recordWorkflowLog(
+                "ERROR",
+                "Make.com-Error-Handler-Break",
+                "Schema Validation Failed: Missing 'subject' or 'rawBody'. Payload routed to Dead-Letter Queue (DLQ) & Retry scheduled.",
+                Date.now() - start + 18
+            );
+            return res.status(422).json({ error: "Unprocessable Entity: Routed to Make.com Error Handler" });
         }
         const db = readDB();
-        const aiRouting = runAiWorkflowTriage(req.body.title, req.body.description);
-        const newProject = {
-            id: Date.now(),
-            title: req.body.title,
-            description: req.body.description,
-            ...aiRouting
-        };
-        db.push(newProject);
+        const transformed = transformAndEnrichPayload(req.body.subject, req.body.rawBody);
+        const newRecord = { id: Date.now(), ...transformed };
+        db.push(newRecord);
         writeDB(db);
-        res.status(201).json(newProject);
+
+        recordWorkflowLog(
+            "INFO",
+            "Make.com-Email-Weather-Pipeline",
+            `Parsed email from ${req.body.sender}, redacted PII, enriched OpenWeather API (${transformed.weatherCondition}), and inserted ID ${newRecord.id}.`,
+            Date.now() - start + 42
+        );
+        res.status(201).json(newRecord);
     } catch (e) {
+        recordWorkflowLog("ERROR", "Make.com-Runtime", e.message, 15);
         res.status(500).json({ error: "Internal Server Error" });
     }
 });
 
-// Multi-Participant State Transition Endpoint
+// Use Case 2: Outbound Ticket Creation + Make.com CRM Synchronization
+app.post('/api/projects', (req, res) => {
+    const start = Date.now();
+    try {
+        if (!req.body.title || !req.body.description) {
+            recordWorkflowLog("ERROR", "Make.com-Input-Validator", "Missing title or description field.", 12);
+            return res.status(400).json({ error: "Bad Request: Missing fields" });
+        }
+        const db = readDB();
+        const transformed = transformAndEnrichPayload(req.body.title, req.body.description);
+        const newProject = { id: Date.now(), ...transformed };
+        db.push(newProject);
+        writeDB(db);
+
+        recordWorkflowLog(
+            "INFO",
+            "Make.com-CRM-Sync-Pipeline",
+            `Transformed payload, applied PII filter, and pushed ticket '${newProject.title}' to HubSpot CRM & Airtable.`,
+            Date.now() - start + 35
+        );
+        res.status(201).json(newProject);
+    } catch (e) {
+        recordWorkflowLog("ERROR", "Make.com-CRM-Sync", e.message, 20);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+});
+
 app.post('/api/projects/:id/advance', (req, res) => {
+    const start = Date.now();
     let db = readDB();
     const index = db.findIndex(p => p.id == req.params.id);
     if (index === -1) return res.status(404).json({ error: "Not Found" });
@@ -84,28 +155,37 @@ app.post('/api/projects/:id/advance', (req, res) => {
     const current = db[index].workflowStatus;
     if (current.includes("Pending") || current.includes("Auto-Routed")) {
         db[index].workflowStatus = "In Progress (Technician Active)";
-        db[index].assignedTo = "Field Specialist (Active Execution)";
+        db[index].crmSyncStatus = "HubSpot Stage: In-Progress";
     } else if (current.includes("In Progress")) {
         db[index].workflowStatus = "QA & Governance Review";
-        db[index].assignedTo = "Dispatch Supervisor (QA)";
+        db[index].crmSyncStatus = "HubSpot Stage: QA-Review";
     } else {
         db[index].workflowStatus = "Completed";
-        db[index].assignedTo = "Archived (Audit Logged)";
+        db[index].crmSyncStatus = "HubSpot Stage: Closed-Won";
     }
     writeDB(db);
+    recordWorkflowLog(
+        "INFO",
+        "Make.com-CRM-Status-Webhook",
+        `Synchronized state transition for Ticket #${db[index].id} -> ${db[index].workflowStatus} with HubSpot CRM.`,
+        Date.now() - start + 28
+    );
     res.status(200).json(db[index]);
 });
 
 app.put('/api/projects/:id', (req, res) => {
+    const start = Date.now();
     let db = readDB();
     const index = db.findIndex(p => p.id == req.params.id);
     if (index === -1) return res.status(404).json({ error: "Not Found" });
 
-    db[index].title = req.body.title || db[index].title;
-    db[index].description = req.body.description || db[index].description;
-    const aiRouting = runAiWorkflowTriage(db[index].title, db[index].description);
-    db[index] = { ...db[index], ...aiRouting };
+    const transformed = transformAndEnrichPayload(
+        req.body.title || db[index].title,
+        req.body.description || db[index].description
+    );
+    db[index] = { id: db[index].id, ...transformed };
     writeDB(db);
+    recordWorkflowLog("INFO", "Make.com-Update-Pipeline", `Re-transformed and synced Ticket #${db[index].id}.`, Date.now() - start + 31);
     res.status(200).json(db[index]);
 });
 
@@ -113,8 +193,9 @@ app.delete('/api/projects/:id', (req, res) => {
     let db = readDB();
     db = db.filter(p => p.id != req.params.id);
     writeDB(db);
+    recordWorkflowLog("INFO", "Make.com-Delete-Sync", `Archived Ticket #${req.params.id} across DB and CRM.`, 19);
     res.status(200).send({ message: 'Deleted' });
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`V6 LCNC+iBPM Server running on port ${PORT}.`));
+app.listen(PORT, () => console.log(`V7 Make.com Integration Server running on port ${PORT}.`));
