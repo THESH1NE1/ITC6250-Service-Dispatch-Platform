@@ -1,5 +1,5 @@
 {
-  "name": "Intelligent_Service_Dispatch_V7_Make_Scenario",
+  "name": "Intelligent_Service_Dispatch_V8_Make_Scenario",
   "flow": [
     {
       "id": 1,
@@ -14,7 +14,7 @@
     {
       "id": 3,
       "module": "openai:CreateCompletion",
-      "label": "AI Categorization & Urgency Triage"
+      "label": "AI Categorization, Urgency & SLA Hour Estimator"
     },
     {
       "id": 4,
@@ -24,23 +24,13 @@
     },
     {
       "id": 5,
-      "module": "builtin:BasicRouter",
-      "label": "Conditional Router: Standard vs. Weather/Security Hold"
-    },
-    {
-      "id": 6,
       "module": "airtable:ActionCreateRecord",
       "label": "Push Enriched Record to Dispatch DB"
     },
     {
-      "id": 7,
+      "id": 6,
       "module": "hubspotcrm:CreateDeal",
       "label": "Outbound CRM Synchronization"
-    },
-    {
-      "id": 8,
-      "module": "datastore:AddRecord",
-      "label": "Execution Telemetry & Error Audit Logger"
     }
   ]
 }

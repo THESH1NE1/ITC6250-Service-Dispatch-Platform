@@ -1,19 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rongqi Wei - Service Dispatch V7 (Make.com Workflow & Data Logic)</title>
+    <title>Rongqi Wei - Service Dispatch V8 (AI-Assisted Enhancements)</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header role="banner">
-        <h1>Rongqi Wei</h1>
-        <p>M.S. in Informatics | Version 7: Make.com Integration Workflows, Data Transformation & Reliability Logging</p>
+        <div class="header-top">
+            <div>
+                <h1>Rongqi Wei</h1>
+                <p>M.S. in Informatics | Version 8: AI-Assisted UI/UX, Dynamic Filtering & SLA Analytics</p>
+            </div>
+            <!-- AI Use Case 3: Accessible Dark/Light Theme Toggle -->
+            <button id="theme-toggle-btn" aria-label="Toggle Dark Mode" aria-pressed="false" class="theme-btn">
+                Switch to Dark Mode
+            </button>
+        </div>
     </header>
 
     <main role="main">
-        <!-- External API & Make.com Inbound Email/CRM Simulator -->
+        <!-- AI Use Case 2: Interactive SLA & Resource Analytics Summary Bar -->
+        <section id="sla-analytics-section" aria-labelledby="sla-heading">
+            <h2 id="sla-heading">AI-Assisted Resource & SLA Workload Estimator</h2>
+            <div id="sla-kpi-grid" class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-label">Active Dispatch Tickets</span>
+                    <span id="kpi-total" class="kpi-value">0</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">High-Urgency / SLA Critical</span>
+                    <span id="kpi-high" class="kpi-value kpi-danger">0</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Est. Technician Hours</span>
+                    <span id="kpi-hours" class="kpi-value">0 hrs</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Weather-Hold Alerts</span>
+                    <span id="kpi-weather" class="kpi-value kpi-warn">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- External API & Make.com Inbound Email/CRM Simulator (Preserved from V7) -->
         <section id="integration-controls" aria-labelledby="integration-heading">
             <h2 id="integration-heading">Make.com Automated Data Integration Triggers</h2>
             <div class="trigger-grid">
@@ -26,7 +57,7 @@
                     <h3>Use Case 2: External GitHub & CRM Sync</h3>
                     <p>Fetches external repository activity and synchronizes ticket status with external HubSpot CRM webhook.</p>
                     <button id="fetch-github-btn">Fetch External GitHub Repos (GET)</button>
-                    <button id="simulate-error-btn" style="background-color:#6c757d; margin-top:6px;">Test Make.com Error Handler (Malformed Payload)</button>
+                    <button id="simulate-error-btn" class="secondary-btn" style="margin-top:6px;">Test Make.com Error Handler (Malformed Payload)</button>
                 </div>
             </div>
             <div id="github-container"></div>
@@ -40,19 +71,37 @@
                 <input type="text" id="title" placeholder="Client Name / Service Request Title" required />
                 <input type="text" id="description" placeholder="Raw Service Details (Make.com will sanitize PII, normalize & enrich)" required />
                 <button type="submit" id="submit-btn">Submit & Execute Make.com Pipeline (POST)</button>
-                <button type="button" id="cancel-edit-btn" style="display:none; background-color: #6c757d;">Cancel Edit</button>
+                <button type="button" id="cancel-edit-btn" class="secondary-btn" style="display:none;">Cancel Edit</button>
             </form>
         </section>
 
-        <!-- Live Database & Enriched Workflow State -->
+        <!-- AI Use Case 1: Real-Time Multi-Criteria Search & Filter Bar + Live Database -->
         <section id="projects" aria-labelledby="projects-heading">
-            <h2 id="projects-heading">Synchronized Dispatch Database (Transformed & Enriched Records)</h2>
-            <div id="projects-container">
+            <div class="section-header-bar">
+                <h2 id="projects-heading" style="margin:0;">Synchronized Dispatch Database</h2>
+                <div class="filter-controls" role="search" aria-label="Filter Dispatch Tickets">
+                    <input type="search" id="search-input" placeholder="Search title, desc, or assignee..." aria-label="Search tickets" />
+                    <select id="urgency-filter" aria-label="Filter by Urgency">
+                        <option value="ALL">All Urgencies</option>
+                        <option value="High">High Urgency</option>
+                        <option value="Medium">Medium Urgency</option>
+                        <option value="Standard">Standard Urgency</option>
+                    </select>
+                    <select id="status-filter" aria-label="Filter by Workflow Status">
+                        <option value="ALL">All Statuses</option>
+                        <option value="Pending">Pending / Hold</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="QA">QA Review</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div id="projects-container" aria-live="polite">
                 <p>Loading synchronized records...</p>
             </div>
         </section>
 
-        <!-- Step 4: Robustness, Monitoring & Transparency Logs -->
+        <!-- Robustness, Monitoring & Transparency Logs -->
         <section id="monitoring-section" aria-labelledby="monitoring-heading">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <h2 id="monitoring-heading" style="margin:0;">Workflow Monitoring, Error Handling & Execution Logs</h2>

@@ -1,11 +1,34 @@
-// V7 Make.com Integration, Data Transformation & Reliability Logic
+// V8 AI-Assisted Enhancements + Make.com Integration & Telemetry Logic
 const API_URL = '/api/projects';
-const API_KEY = 'rongqi_v7_secret_key';
+const API_KEY = 'rongqi_v8_secret_key';
 
 const headers = {
     'Content-Type': 'application/json',
     'x-api-key': API_KEY
 };
+
+// Cached state for instant client-side filtering & SLA calculation
+let allProjectsCache = [];
+
+// AI Use Case 3: Persistent Accessible Dark Mode Toggle
+const themeBtn = document.getElementById('theme-toggle-btn');
+const savedTheme = localStorage.getItem('dispatch_theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+updateThemeButtonLabel(savedTheme);
+
+themeBtn.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const nextTheme = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    localStorage.setItem('dispatch_theme', nextTheme);
+    updateThemeButtonLabel(nextTheme);
+});
+
+function updateThemeButtonLabel(theme) {
+    const isDark = theme === 'dark';
+    themeBtn.setAttribute('aria-pressed', String(isDark));
+    themeBtn.textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+}
 
 // External GitHub API Fetch
 document.getElementById('fetch-github-btn').addEventListener('click', async () => {
@@ -17,7 +40,7 @@ document.getElementById('fetch-github-btn').addEventListener('click', async () =
         container.innerHTML = '';
         repos.forEach(repo => {
             container.innerHTML += `<div class="github-card">
-                <div><strong>${repo.name}</strong><br><small>${repo.description || 'No description'}</small></div>
+                <div><strong>${escapeHtml(repo.name)}</strong><br><small>${escapeHtml(repo.description || 'No description')}</small></div>
             </div>`;
         });
     } catch (e) {
@@ -55,34 +78,101 @@ document.getElementById('refresh-logs-btn').addEventListener('click', () => fetc
 const form = document.getElementById('add-project-form');
 const container = document.getElementById('projects-container');
 
+// AI Use Case 1: Event Listeners for Real-Time Search & Multi-Select Filtering
+document.getElementById('search-input').addEventListener('input', renderFilteredProjects);
+document.getElementById('urgency-filter').addEventListener('change', renderFilteredProjects);
+document.getElementById('status-filter').addEventListener('change', renderFilteredProjects);
+
+// Helper to prevent XSS & quote-breaking bugs (Refined during Step 4 Debugging)
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// AI Use Case 2: Dynamic SLA & Technician Workload Calculation
+function updateSlaAnalytics(projects) {
+    const active = projects.filter(p => p.workflowStatus !== 'Completed');
+    const highUrgency = active.filter(p => p.urgency === 'High');
+    const weatherHolds = active.filter(p => (p.weatherCondition || '').toLowerCase().includes('rain'));
+
+    const totalHours = active.reduce((sum, p) => {
+        const hrs = Number(p.estimatedHours) || (p.urgency === 'High' ? 4.5 : p.urgency === 'Medium' ? 3.0 : 1.5);
+        return sum + hrs;
+    }, 0);
+
+    document.getElementById('kpi-total').textContent = active.length;
+    document.getElementById('kpi-high').textContent = highUrgency.length;
+    document.getElementById('kpi-hours').textContent = `${totalHours.toFixed(1)} hrs`;
+    document.getElementById('kpi-weather').textContent = weatherHolds.length;
+}
+
+function renderFilteredProjects() {
+    const query = document.getElementById('search-input').value.trim().toLowerCase();
+    const urgencyVal = document.getElementById('urgency-filter').value;
+    const statusVal = document.getElementById('status-filter').value;
+
+    const filtered = allProjectsCache.filter(project => {
+        const matchesQuery =
+            project.title.toLowerCase().includes(query) ||
+            project.description.toLowerCase().includes(query) ||
+            (project.assignedTo || '').toLowerCase().includes(query);
+
+        const matchesUrgency = urgencyVal === 'ALL' || project.urgency === urgencyVal;
+        const matchesStatus = statusVal === 'ALL' || (project.workflowStatus || '').includes(statusVal);
+
+        return matchesQuery && matchesUrgency && matchesStatus;
+    });
+
+    container.innerHTML = '';
+    if (filtered.length === 0) {
+        container.innerHTML = '<p>No dispatch tickets match the current filter criteria.</p>';
+        return;
+    }
+
+    filtered.forEach(project => {
+        const el = document.createElement('div');
+        el.className = 'project-card';
+        const estHrs = project.estimatedHours || (project.urgency === 'High' ? 4.5 : 2.0);
+        const slaTarget = project.slaTarget || (project.urgency === 'High' ? '4h Response SLA' : '24h Standard SLA');
+
+        el.innerHTML = `
+            <div>
+                <h3 style="margin:0 0 5px 0;">${escapeHtml(project.title)}</h3>
+                <p style="margin:0 0 8px 0;">${escapeHtml(project.description)}</p>
+                <div>
+                    <span class="badge badge-ai">Category: ${escapeHtml(project.aiCategory)} (${escapeHtml(project.urgency)})</span>
+                    <span class="badge badge-sla">SLA: ${escapeHtml(slaTarget)} (~${estHrs}h)</span>
+                    <span class="badge badge-weather">Weather API: ${escapeHtml(project.weatherCondition || 'N/A')}</span>
+                    <span class="badge badge-crm">CRM Sync: ${escapeHtml(project.crmSyncStatus || 'Synced')}</span>
+                    <span class="badge badge-status">Status: ${escapeHtml(project.workflowStatus)}</span>
+                </div>
+            </div>
+            <div class="action-btns">
+                <button class="advance-btn" data-id="${project.id}">Advance & Sync CRM</button>
+                <button class="edit-btn" data-id="${project.id}">Edit</button>
+                <button class="delete-btn" data-id="${project.id}">Delete</button>
+            </div>
+        `;
+
+        el.querySelector('.advance-btn').addEventListener('click', () => advanceWorkflow(project.id));
+        el.querySelector('.edit-btn').addEventListener('click', () => editProject(project.id));
+        el.querySelector('.delete-btn').addEventListener('click', () => deleteProject(project.id));
+
+        container.appendChild(el);
+    });
+}
+
 async function fetchProjects() {
     try {
         const response = await fetch(API_URL, { headers });
-        if(!response.ok) throw new Error('Auth failed');
-        const data = await response.json();
-        container.innerHTML = '';
-        data.forEach(project => {
-            const el = document.createElement('div');
-            el.className = 'project-card';
-            el.innerHTML = `
-                <div>
-                    <h3 style="margin:0 0 5px 0;">${project.title}</h3>
-                    <p style="margin:0 0 8px 0;">${project.description}</p>
-                    <div>
-                        <span class="badge badge-ai">Category: ${project.aiCategory} (${project.urgency})</span>
-                        <span class="badge badge-weather">Weather API: ${project.weatherCondition || 'N/A'}</span>
-                        <span class="badge badge-crm">CRM Sync: ${project.crmSyncStatus || 'Synced'}</span>
-                        <span class="badge badge-status">Status: ${project.workflowStatus}</span>
-                    </div>
-                </div>
-                <div class="action-btns">
-                    <button class="advance-btn" onclick="advanceWorkflow(${project.id})">Advance & Sync CRM</button>
-                    <button class="edit-btn" onclick="editProject(${project.id}, '${project.title.replace(/'/g, "\'")}', '${project.description.replace(/'/g, "\'")}')">Edit</button>
-                    <button class="delete-btn" onclick="deleteProject(${project.id})">Delete</button>
-                </div>
-            `;
-            container.appendChild(el);
-        });
+        if (!response.ok) throw new Error('Auth failed');
+        allProjectsCache = await response.json();
+        updateSlaAnalytics(allProjectsCache);
+        renderFilteredProjects();
     } catch (error) {
         container.innerHTML = '<p style="color:red;">Error: Unauthorized or server down.</p>';
     }
@@ -100,7 +190,7 @@ async function fetchTelemetry() {
         `;
         const logsBox = document.getElementById('logs-container');
         logsBox.innerHTML = data.logs.map(l =>
-            `<div class="${l.level === 'ERROR' ? 'log-err' : ''}">[${l.timestamp}] [${l.level}] [${l.module}] ${l.message} (Latency: ${l.latencyMs}ms)</div>`
+            `<div class="${l.level === 'ERROR' ? 'log-err' : ''}">[${l.timestamp}] [${l.level}] [${l.module}] ${escapeHtml(l.message)} (Latency: ${l.latencyMs}ms)</div>`
         ).join('');
     } catch (e) {
         console.error(e);
@@ -128,19 +218,21 @@ form.addEventListener('submit', async (e) => {
     fetchTelemetry();
 });
 
-window.advanceWorkflow = async (id) => {
+async function advanceWorkflow(id) {
     await fetch(`${API_URL}/${id}/advance`, { method: 'POST', headers });
     fetchProjects();
     fetchTelemetry();
-};
+}
 
-window.editProject = (id, title, desc) => {
-    document.getElementById('edit-id').value = id;
-    document.getElementById('title').value = title;
-    document.getElementById('description').value = desc;
+function editProject(id) {
+    const target = allProjectsCache.find(p => p.id === id);
+    if (!target) return;
+    document.getElementById('edit-id').value = target.id;
+    document.getElementById('title').value = target.title;
+    document.getElementById('description').value = target.description;
     document.getElementById('submit-btn').innerText = 'Update & Re-Sync Make.com Pipeline (PUT)';
     document.getElementById('cancel-edit-btn').style.display = 'inline-block';
-};
+}
 
 document.getElementById('cancel-edit-btn').addEventListener('click', () => {
     form.reset();
@@ -149,11 +241,11 @@ document.getElementById('cancel-edit-btn').addEventListener('click', () => {
     document.getElementById('cancel-edit-btn').style.display = 'none';
 });
 
-window.deleteProject = async (id) => {
+async function deleteProject(id) {
     await fetch(`${API_URL}/${id}`, { method: 'DELETE', headers });
     fetchProjects();
     fetchTelemetry();
-};
+}
 
 fetchProjects();
 fetchTelemetry();
