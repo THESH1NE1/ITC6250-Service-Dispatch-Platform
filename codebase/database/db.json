@@ -10,7 +10,15 @@
     "weatherCondition": "OpenWeather API: Rain Alert (Reschedule Advised)",
     "estimatedHours": 4.5,
     "slaTarget": "4h Priority SLA (Weather Dependent)",
-    "crmSyncStatus": "HubSpot CRM Synced (200 OK)"
+    "crmSyncStatus": "HubSpot CRM Synced (200 OK)",
+    "notes": [
+      {
+        "id": 1732150000001,
+        "author": "Dispatch Supervisor (Rongqi)",
+        "text": "Placed on weather hold due to rain alert; technician crew notified for 9 AM re-check.",
+        "timestamp": "2026-11-20T18:30:00.000Z"
+      }
+    ]
   },
   {
     "id": 102,
@@ -23,7 +31,15 @@
     "weatherCondition": "Indoor / Cloud Ops (N/A)",
     "estimatedHours": 5.0,
     "slaTarget": "2h Critical Infrastructure SLA",
-    "crmSyncStatus": "HubSpot Stage: In-Progress"
+    "crmSyncStatus": "HubSpot Stage: In-Progress",
+    "notes": [
+      {
+        "id": 1732150000002,
+        "author": "Senior Cloud Architect (Rongqi)",
+        "text": "Verified RDS snapshot encryption keys and initiated staging dry-run.",
+        "timestamp": "2026-11-20T19:15:00.000Z"
+      }
+    ]
   },
   {
     "id": 103,
@@ -36,6 +52,7 @@
     "weatherCondition": "Toronto: 14C Clear (Optimal)",
     "estimatedHours": 2.0,
     "slaTarget": "24h Standard SLA",
-    "crmSyncStatus": "HubSpot CRM Synced (200 OK)"
+    "crmSyncStatus": "HubSpot CRM Synced (200 OK)",
+    "notes": []
   }
 ]

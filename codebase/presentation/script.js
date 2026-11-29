@@ -1,24 +1,80 @@
-// V8 AI-Assisted Enhancements + Make.com Integration & Telemetry Logic
+// Version 9: Modular Vanilla JS (Manual Core + AI-Assisted CSV Export & Debounce Optimization)
 const API_URL = '/api/projects';
-const API_KEY = 'rongqi_v8_secret_key';
+const API_KEY = 'rongqi_v9_secret_key';
 
 const headers = {
     'Content-Type': 'application/json',
     'x-api-key': API_KEY
 };
 
-// Cached state for instant client-side filtering & SLA calculation
+// Application state cache
 let allProjectsCache = [];
+let currentFilteredProjects = [];
 
-// AI Use Case 3: Persistent Accessible Dark Mode Toggle
+// --- Utility Module ---
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// AI-Assisted Optimization: Debounce helper to prevent redundant DOM reflows on rapid typing
+function debounce(fn, delayMs = 180) {
+    let timerId;
+    return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), delayMs);
+    };
+}
+
+// AI-Assisted Boilerplate: RFC-4180 CSV escaping & UTF-8 BOM download utility
+function exportFilteredTicketsToCSV(tickets) {
+    if (!tickets.length) {
+        alert('No filtered tickets available to export.');
+        return;
+    }
+    const columns = [
+        'ID', 'Title', 'Description', 'AI Category', 'Urgency',
+        'Assigned To', 'Workflow Status', 'SLA Target', 'Est Hours',
+        'Weather Condition', 'CRM Sync', 'Notes Count'
+    ];
+
+    const escapeCsvField = (val) => {
+        const str = String(val ?? '');
+        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    };
+
+    const rows = tickets.map(t => [
+        t.id, t.title, t.description, t.aiCategory, t.urgency,
+        t.assignedTo, t.workflowStatus, t.slaTarget || '', t.estimatedHours || '',
+        t.weatherCondition || '', t.crmSyncStatus || '', (t.notes || []).length
+    ].map(escapeCsvField).join(','));
+
+    // Prefix UTF-8 BOM (\uFEFF) so Excel opens special characters cleanly
+    const csvContent = '\uFEFF' + [columns.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `dispatch_report_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+}
+
+// --- Theme Module (Manual Refactor) ---
 const themeBtn = document.getElementById('theme-toggle-btn');
 const savedTheme = localStorage.getItem('dispatch_theme') || 'light';
 document.documentElement.setAttribute('data-theme', savedTheme);
 updateThemeButtonLabel(savedTheme);
 
 themeBtn.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme');
-    const nextTheme = current === 'dark' ? 'light' : 'dark';
+    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', nextTheme);
     localStorage.setItem('dispatch_theme', nextTheme);
     updateThemeButtonLabel(nextTheme);
@@ -30,25 +86,38 @@ function updateThemeButtonLabel(theme) {
     themeBtn.textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
 }
 
-// External GitHub API Fetch
+// --- Keyboard Shortcut Module (AI-Assisted Accessibility Enhancement) ---
+document.addEventListener('keydown', (e) => {
+    const searchInput = document.getElementById('search-input');
+    const tag = document.activeElement.tagName;
+    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        searchInput.focus();
+    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.value = '';
+        renderFilteredProjects();
+        searchInput.blur();
+    }
+});
+
+// --- External Triggers & Telemetry ---
 document.getElementById('fetch-github-btn').addEventListener('click', async () => {
     const container = document.getElementById('github-container');
     container.innerHTML = '<p>Fetching from GitHub API...</p>';
     try {
         const res = await fetch('https://api.github.com/users/github/repos?per_page=2');
         const repos = await res.json();
-        container.innerHTML = '';
-        repos.forEach(repo => {
-            container.innerHTML += `<div class="github-card">
-                <div><strong>${escapeHtml(repo.name)}</strong><br><small>${escapeHtml(repo.description || 'No description')}</small></div>
-            </div>`;
-        });
-    } catch (e) {
+        container.innerHTML = repos.map(repo => `
+            <div class="github-card">
+                <strong>${escapeHtml(repo.name)}</strong><br>
+                <small>${escapeHtml(repo.description || 'No description')}</small>
+            </div>
+        `).join('');
+    } catch {
         container.innerHTML = '<p style="color:red;">Error fetching external API.</p>';
     }
 });
 
-// Simulate Make.com Inbound Email Parsing + Weather Enrichment Webhook
 document.getElementById('simulate-email-btn').addEventListener('click', async () => {
     await fetch('/api/integrations/make-inbound-email', {
         method: 'POST',
@@ -63,7 +132,6 @@ document.getElementById('simulate-email-btn').addEventListener('click', async ()
     fetchTelemetry();
 });
 
-// Simulate Malformed Payload to Test Error Handler & DLQ Fallback
 document.getElementById('simulate-error-btn').addEventListener('click', async () => {
     await fetch('/api/integrations/make-inbound-email', {
         method: 'POST',
@@ -73,27 +141,19 @@ document.getElementById('simulate-error-btn').addEventListener('click', async ()
     fetchTelemetry();
 });
 
-document.getElementById('refresh-logs-btn').addEventListener('click', () => fetchTelemetry());
+document.getElementById('refresh-logs-btn').addEventListener('click', fetchTelemetry);
+document.getElementById('export-csv-btn').addEventListener('click', () => exportFilteredTicketsToCSV(currentFilteredProjects));
 
+// --- Core Dispatch & Notes Module (Manual Implementation) ---
 const form = document.getElementById('add-project-form');
 const container = document.getElementById('projects-container');
+const filterStatusMsg = document.getElementById('filter-status-msg');
 
-// AI Use Case 1: Event Listeners for Real-Time Search & Multi-Select Filtering
-document.getElementById('search-input').addEventListener('input', renderFilteredProjects);
+const debouncedRender = debounce(renderFilteredProjects, 180);
+document.getElementById('search-input').addEventListener('input', debouncedRender);
 document.getElementById('urgency-filter').addEventListener('change', renderFilteredProjects);
 document.getElementById('status-filter').addEventListener('change', renderFilteredProjects);
 
-// Helper to prevent XSS & quote-breaking bugs (Refined during Step 4 Debugging)
-function escapeHtml(str) {
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
-// AI Use Case 2: Dynamic SLA & Technician Workload Calculation
 function updateSlaAnalytics(projects) {
     const active = projects.filter(p => p.workflowStatus !== 'Completed');
     const highUrgency = active.filter(p => p.urgency === 'High');
@@ -115,11 +175,13 @@ function renderFilteredProjects() {
     const urgencyVal = document.getElementById('urgency-filter').value;
     const statusVal = document.getElementById('status-filter').value;
 
-    const filtered = allProjectsCache.filter(project => {
+    currentFilteredProjects = allProjectsCache.filter(project => {
+        const notesText = (project.notes || []).map(n => n.text).join(' ').toLowerCase();
         const matchesQuery =
             project.title.toLowerCase().includes(query) ||
             project.description.toLowerCase().includes(query) ||
-            (project.assignedTo || '').toLowerCase().includes(query);
+            (project.assignedTo || '').toLowerCase().includes(query) ||
+            notesText.includes(query);
 
         const matchesUrgency = urgencyVal === 'ALL' || project.urgency === urgencyVal;
         const matchesStatus = statusVal === 'ALL' || (project.workflowStatus || '').includes(statusVal);
@@ -127,42 +189,81 @@ function renderFilteredProjects() {
         return matchesQuery && matchesUrgency && matchesStatus;
     });
 
+    filterStatusMsg.textContent = `Showing ${currentFilteredProjects.length} of ${allProjectsCache.length} dispatch ticket(s).`;
     container.innerHTML = '';
-    if (filtered.length === 0) {
+
+    if (currentFilteredProjects.length === 0) {
         container.innerHTML = '<p>No dispatch tickets match the current filter criteria.</p>';
         return;
     }
 
-    filtered.forEach(project => {
-        const el = document.createElement('div');
-        el.className = 'project-card';
+    currentFilteredProjects.forEach(project => {
+        const card = document.createElement('article');
+        card.className = 'project-card';
         const estHrs = project.estimatedHours || (project.urgency === 'High' ? 4.5 : 2.0);
         const slaTarget = project.slaTarget || (project.urgency === 'High' ? '4h Response SLA' : '24h Standard SLA');
+        const notes = project.notes || [];
 
-        el.innerHTML = `
-            <div>
-                <h3 style="margin:0 0 5px 0;">${escapeHtml(project.title)}</h3>
-                <p style="margin:0 0 8px 0;">${escapeHtml(project.description)}</p>
-                <div>
-                    <span class="badge badge-ai">Category: ${escapeHtml(project.aiCategory)} (${escapeHtml(project.urgency)})</span>
-                    <span class="badge badge-sla">SLA: ${escapeHtml(slaTarget)} (~${estHrs}h)</span>
-                    <span class="badge badge-weather">Weather API: ${escapeHtml(project.weatherCondition || 'N/A')}</span>
-                    <span class="badge badge-crm">CRM Sync: ${escapeHtml(project.crmSyncStatus || 'Synced')}</span>
-                    <span class="badge badge-status">Status: ${escapeHtml(project.workflowStatus)}</span>
+        const notesHtml = notes.length
+            ? notes.map(n => `
+                <li class="note-item">
+                    <span class="note-meta">${escapeHtml(n.author || 'Supervisor')} &bull; ${escapeHtml(new Date(n.timestamp).toLocaleString())}</span>
+                    ${escapeHtml(n.text)}
+                </li>
+            `).join('')
+            : '<li class="note-item">No field notes logged yet.</li>';
+
+        card.innerHTML = `
+            <div class="card-main-row">
+                <div class="card-content">
+                    <h3 style="margin:0 0 5px 0;">${escapeHtml(project.title)}</h3>
+                    <p style="margin:0 0 8px 0;">${escapeHtml(project.description)}</p>
+                    <div>
+                        <span class="badge badge-ai">Category: ${escapeHtml(project.aiCategory)} (${escapeHtml(project.urgency)})</span>
+                        <span class="badge badge-sla">SLA: ${escapeHtml(slaTarget)} (~${estHrs}h)</span>
+                        <span class="badge badge-weather">Weather API: ${escapeHtml(project.weatherCondition || 'N/A')}</span>
+                        <span class="badge badge-crm">CRM Sync: ${escapeHtml(project.crmSyncStatus || 'Synced')}</span>
+                        <span class="badge badge-status">Status: ${escapeHtml(project.workflowStatus)}</span>
+                    </div>
+                </div>
+                <div class="action-btns">
+                    <button type="button" class="advance-btn">Advance &amp; Sync CRM</button>
+                    <button type="button" class="edit-btn">Edit</button>
+                    <button type="button" class="delete-btn">Delete</button>
                 </div>
             </div>
-            <div class="action-btns">
-                <button class="advance-btn" data-id="${project.id}">Advance & Sync CRM</button>
-                <button class="edit-btn" data-id="${project.id}">Edit</button>
-                <button class="delete-btn" data-id="${project.id}">Delete</button>
-            </div>
+            <details class="notes-drawer">
+                <summary>Dispatch Field Notes (${notes.length})</summary>
+                <ul class="notes-list">${notesHtml}</ul>
+                <form class="note-form">
+                    <input type="text" class="note-input" placeholder="Add timestamped field note or audit update..." required />
+                    <button type="submit" class="note-submit-btn">Add Note</button>
+                </form>
+            </details>
         `;
 
-        el.querySelector('.advance-btn').addEventListener('click', () => advanceWorkflow(project.id));
-        el.querySelector('.edit-btn').addEventListener('click', () => editProject(project.id));
-        el.querySelector('.delete-btn').addEventListener('click', () => deleteProject(project.id));
+        card.querySelector('.advance-btn').addEventListener('click', () => advanceWorkflow(project.id));
+        card.querySelector('.edit-btn').addEventListener('click', () => editProject(project.id));
+        card.querySelector('.delete-btn').addEventListener('click', () => deleteProject(project.id));
 
-        container.appendChild(el);
+        // Manual V9 Feature: Attach handler for submitting a dispatch field note (with double-submit guard)
+        const noteForm = card.querySelector('.note-form');
+        const noteInput = card.querySelector('.note-input');
+        const noteBtn = card.querySelector('.note-submit-btn');
+
+        noteForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = noteInput.value.trim();
+            if (!text) return;
+            noteBtn.disabled = true;
+            try {
+                await addTicketNote(project.id, text);
+            } finally {
+                noteBtn.disabled = false;
+            }
+        });
+
+        container.appendChild(card);
     });
 }
 
@@ -173,7 +274,7 @@ async function fetchProjects() {
         allProjectsCache = await response.json();
         updateSlaAnalytics(allProjectsCache);
         renderFilteredProjects();
-    } catch (error) {
+    } catch {
         container.innerHTML = '<p style="color:red;">Error: Unauthorized or server down.</p>';
     }
 }
@@ -195,6 +296,16 @@ async function fetchTelemetry() {
     } catch (e) {
         console.error(e);
     }
+}
+
+async function addTicketNote(id, text) {
+    await fetch(`${API_URL}/${id}/notes`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ author: 'Dispatch Supervisor (Rongqi)', text })
+    });
+    await fetchProjects();
+    await fetchTelemetry();
 }
 
 form.addEventListener('submit', async (e) => {

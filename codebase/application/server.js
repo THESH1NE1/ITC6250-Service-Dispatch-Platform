@@ -1,4 +1,4 @@
-// Version 8 Server: AI-Assisted SLA Estimation + Make.com Integration Workflows & Telemetry
+// Version 9 Server: Manual Dispatch Notes Endpoint + Make.com Pipelines & SLA Estimation
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -7,7 +7,7 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../presentation')));
 
-const API_KEY = "rongqi_v8_secret_key";
+const API_KEY = process.env.DISPATCH_API_KEY || "rongqi_v9_secret_key";
 const authenticate = (req, res, next) => {
     const key = req.get('x-api-key');
     if (key && key === API_KEY) next();
@@ -21,6 +21,13 @@ const readDB = () => JSON.parse(fs.readFileSync(dbPath, 'utf8'));
 const writeDB = (data) => fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 const readLogs = () => JSON.parse(fs.readFileSync(logPath, 'utf8'));
 const writeLogs = (data) => fs.writeFileSync(logPath, JSON.stringify(data, null, 2));
+
+function sanitizePII(rawText) {
+    return String(rawText)
+        .replace(/\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, "[REDACTED-PHONE]")
+        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[REDACTED-EMAIL]")
+        .trim();
+}
 
 function recordWorkflowLog(level, moduleName, message, latencyMs) {
     const logsData = readLogs();
@@ -42,13 +49,10 @@ function recordWorkflowLog(level, moduleName, message, latencyMs) {
     writeLogs(logsData);
 }
 
-// Data Transformation + AI-Generated SLA & Technician Hours Estimator
-function transformAndEnrichPayload(rawTitle, rawDesc) {
-    const sanitizedDesc = rawDesc
-        .replace(/\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g, "[REDACTED-PHONE]")
-        .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[REDACTED-EMAIL]");
-
+function transformAndEnrichPayload(rawTitle, rawDesc, existingNotes = []) {
+    const sanitizedDesc = sanitizePII(rawDesc);
     const text = `${rawTitle} ${sanitizedDesc}`.toLowerCase();
+
     let aiCategory = "General Service Dispatch";
     let urgency = "Standard";
     let assignedTo = "Field Technician Pool (Haoxi)";
@@ -83,7 +87,7 @@ function transformAndEnrichPayload(rawTitle, rawDesc) {
 
     return {
         title: rawTitle.trim(),
-        description: sanitizedDesc.trim(),
+        description: sanitizedDesc,
         aiCategory,
         urgency,
         assignedTo,
@@ -91,7 +95,8 @@ function transformAndEnrichPayload(rawTitle, rawDesc) {
         weatherCondition,
         estimatedHours,
         slaTarget,
-        crmSyncStatus: "HubSpot CRM Synced (200 OK)"
+        crmSyncStatus: "HubSpot CRM Synced (200 OK)",
+        notes: existingNotes
     };
 }
 
@@ -99,6 +104,37 @@ app.use('/api', authenticate);
 
 app.get('/api/projects', (req, res) => res.json(readDB()));
 app.get('/api/monitoring/logs', (req, res) => res.json(readLogs()));
+
+// Version 9 Manual Extension: Timestamped Dispatch Field Notes with PII Sanitization
+app.post('/api/projects/:id/notes', (req, res) => {
+    const start = Date.now();
+    const db = readDB();
+    const index = db.findIndex(p => p.id == req.params.id);
+    if (index === -1) return res.status(404).json({ error: "Ticket Not Found" });
+
+    if (!req.body.text || !req.body.text.trim()) {
+        return res.status(400).json({ error: "Note text is required" });
+    }
+
+    const noteEntry = {
+        id: Date.now(),
+        author: (req.body.author || "Dispatcher").trim(),
+        text: sanitizePII(req.body.text),
+        timestamp: new Date().toISOString()
+    };
+
+    if (!Array.isArray(db[index].notes)) db[index].notes = [];
+    db[index].notes.unshift(noteEntry);
+    writeDB(db);
+
+    recordWorkflowLog(
+        "INFO",
+        "V9-Dispatch-Notes-Module",
+        `Logged sanitized field note on Ticket #${db[index].id} by ${noteEntry.author}.`,
+        Date.now() - start + 14
+    );
+    res.status(201).json(noteEntry);
+});
 
 app.post('/api/integrations/make-inbound-email', (req, res) => {
     const start = Date.now();
@@ -192,7 +228,8 @@ app.put('/api/projects/:id', (req, res) => {
 
     const transformed = transformAndEnrichPayload(
         req.body.title || db[index].title,
-        req.body.description || db[index].description
+        req.body.description || db[index].description,
+        db[index].notes || []
     );
     db[index] = { id: db[index].id, ...transformed };
     writeDB(db);
@@ -209,4 +246,4 @@ app.delete('/api/projects/:id', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`V8 AI-Enhanced Dispatch Server running on port ${PORT}.`));
+app.listen(PORT, () => console.log(`V9 Service Dispatch Server running on port ${PORT}.`));

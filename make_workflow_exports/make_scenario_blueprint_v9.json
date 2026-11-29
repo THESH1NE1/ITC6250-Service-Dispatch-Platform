@@ -1,5 +1,5 @@
 {
-  "name": "Intelligent_Service_Dispatch_V8_Make_Scenario",
+  "name": "Intelligent_Service_Dispatch_V9_Make_Scenario",
   "flow": [
     {
       "id": 1,
@@ -25,7 +25,7 @@
     {
       "id": 5,
       "module": "airtable:ActionCreateRecord",
-      "label": "Push Enriched Record to Dispatch DB"
+      "label": "Push Enriched Record & Field Notes to Dispatch DB"
     },
     {
       "id": 6,
