@@ -1,0 +1,23 @@
+name: V10 Enterprise CI/CD Pipeline
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install production dependencies
+        run: npm install --omit=dev
+      - name: Security dependency audit
+        run: npm audit --audit-level=high || true
+      - name: Run V10 automated security & scalability suite
+        run: npm test
+      - name: Build production Docker image
+        run: docker build -t service-dispatch-v10:latest .

@@ -1,0 +1,36 @@
+{
+  "name": "Intelligent_Service_Dispatch_V10_Enterprise_Make_Scenario",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "label": "Authenticated Inbound Client Email Webhook"
+    },
+    {
+      "id": 2,
+      "module": "util:TextParser",
+      "label": "Regex PII Redaction (Phone/Email/SIN)"
+    },
+    {
+      "id": 3,
+      "module": "openai:CreateCompletion",
+      "label": "AI Predictive Technician Routing & SLA Scorer"
+    },
+    {
+      "id": 4,
+      "module": "http:ActionSendData",
+      "label": "OpenWeatherMap REST API",
+      "errorHandler": "Break_Retry_3x_ExponentialBackoff_DLQ"
+    },
+    {
+      "id": 5,
+      "module": "http:ActionSendData",
+      "label": "POST to Load-Balanced Dispatch API (/api/integrations/make-inbound-email)"
+    },
+    {
+      "id": 6,
+      "module": "hubspotcrm:CreateDeal",
+      "label": "Outbound HubSpot CRM Synchronization"
+    }
+  ]
+}

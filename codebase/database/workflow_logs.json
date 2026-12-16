@@ -1,31 +1,24 @@
 {
   "metrics": {
-    "totalRuns": 5,
-    "successCount": 4,
+    "totalRuns": 6,
+    "successCount": 5,
     "errorCount": 1,
-    "avgLatencyMs": 28
+    "avgLatencyMs": 24
   },
   "logs": [
     {
-      "timestamp": "2026-11-20T19:20:00.000Z",
+      "timestamp": "2026-12-05T16:00:00.000Z",
       "level": "INFO",
-      "module": "V9-Dispatch-Notes-Module",
-      "message": "Initialized timestamped field notes endpoint and RFC-4180 CSV export utility.",
-      "latencyMs": 14
+      "module": "V10-Enterprise-Bootstrap",
+      "message": "Initialized RBAC JWT middleware, AES-256-GCM encryption, TTL cache, and Prometheus /metrics.",
+      "latencyMs": 12
     },
     {
-      "timestamp": "2026-11-20T18:30:00.000Z",
-      "level": "INFO",
-      "module": "Make.com-Email-Weather-Pipeline",
-      "message": "Parsed inbound email, masked PII phone number, enriched with OpenWeatherMap API, and synced to Airtable.",
-      "latencyMs": 42
-    },
-    {
-      "timestamp": "2026-11-20T18:10:12.000Z",
+      "timestamp": "2026-12-05T15:40:00.000Z",
       "level": "ERROR",
-      "module": "Make.com-Error-Handler-Break",
-      "message": "HTTP 429 Rate Limit from external API caught by Make 'Break' directive. Exponential backoff retry queued.",
-      "latencyMs": 22
+      "module": "Make.com-DLQ-Break",
+      "message": "HTTP 429 from OpenWeatherMap caught by Make Break handler; exponential backoff retry queued.",
+      "latencyMs": 20
     }
   ]
 }

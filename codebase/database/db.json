@@ -1,11 +1,14 @@
 [
   {
     "id": 101,
+    "tenantId": "toronto-commercial",
     "title": "Exterior Commercial Window Dispatch #101",
     "description": "Urgent outdoor high-rise window cleaning requested for client [REDACTED-PHONE].",
+    "encryptedContactRef": null,
     "aiCategory": "Exterior Maintenance Dispatch",
     "urgency": "High",
-    "assignedTo": "Dispatch Supervisor (Weather Hold Review)",
+    "assignedTo": "Exterior Crew Lead (Weather Hold Review)",
+    "aiRoutingScore": "96%",
     "workflowStatus": "Pending Weather Clearance",
     "weatherCondition": "OpenWeather API: Rain Alert (Reschedule Advised)",
     "estimatedHours": 4.5,
@@ -13,20 +16,40 @@
     "crmSyncStatus": "HubSpot CRM Synced (200 OK)",
     "notes": [
       {
-        "id": 1732150000001,
-        "author": "Dispatch Supervisor (Rongqi)",
+        "id": 1733440000001,
+        "author": "dispatcher@toronto-commercial.enterprise.ca",
         "text": "Placed on weather hold due to rain alert; technician crew notified for 9 AM re-check.",
-        "timestamp": "2026-11-20T18:30:00.000Z"
+        "timestamp": "2026-12-05T14:30:00.000Z"
       }
     ]
   },
   {
     "id": 102,
-    "title": "AWS Cloud Database Migration & Backup",
-    "description": "Automated RDS snapshot verification and security compliance check.",
+    "tenantId": "toronto-commercial",
+    "title": "Bi-Weekly Office Sanitization #102",
+    "description": "Standard evening interior cleaning for downtown Toronto suite.",
+    "encryptedContactRef": null,
+    "aiCategory": "General Service Dispatch",
+    "urgency": "Standard",
+    "assignedTo": "Field Technician Pool (Haoxi)",
+    "aiRoutingScore": "92%",
+    "workflowStatus": "Auto-Routed to Dispatch",
+    "weatherCondition": "Toronto: 14C Clear (Optimal)",
+    "estimatedHours": 2.0,
+    "slaTarget": "24h Standard SLA",
+    "crmSyncStatus": "HubSpot CRM Synced (200 OK)",
+    "notes": []
+  },
+  {
+    "id": 201,
+    "tenantId": "gta-cloud-ops",
+    "title": "AWS Cloud Database Migration & KMS Rotation #201",
+    "description": "Automated RDS snapshot verification, TLS 1.3 validation, and security compliance check.",
+    "encryptedContactRef": null,
     "aiCategory": "Cloud & Security Ops",
     "urgency": "High",
     "assignedTo": "Senior Cloud Architect (Rongqi)",
+    "aiRoutingScore": "98%",
     "workflowStatus": "In Progress (Technician Active)",
     "weatherCondition": "Indoor / Cloud Ops (N/A)",
     "estimatedHours": 5.0,
@@ -34,25 +57,11 @@
     "crmSyncStatus": "HubSpot Stage: In-Progress",
     "notes": [
       {
-        "id": 1732150000002,
-        "author": "Senior Cloud Architect (Rongqi)",
-        "text": "Verified RDS snapshot encryption keys and initiated staging dry-run.",
-        "timestamp": "2026-11-20T19:15:00.000Z"
+        "id": 1733440000002,
+        "author": "admin@gta-cloud-ops.enterprise.ca",
+        "text": "Verified RDS KMS encryption keys and enabled CloudTrail alerting.",
+        "timestamp": "2026-12-05T15:15:00.000Z"
       }
     ]
-  },
-  {
-    "id": 103,
-    "title": "Bi-Weekly Office Sanitization #103",
-    "description": "Standard evening interior cleaning for downtown Toronto suite.",
-    "aiCategory": "General Service Dispatch",
-    "urgency": "Standard",
-    "assignedTo": "Field Technician Pool (Haoxi)",
-    "workflowStatus": "Auto-Routed to Dispatch",
-    "weatherCondition": "Toronto: 14C Clear (Optimal)",
-    "estimatedHours": 2.0,
-    "slaTarget": "24h Standard SLA",
-    "crmSyncStatus": "HubSpot CRM Synced (200 OK)",
-    "notes": []
   }
 ]

@@ -1,0 +1,14 @@
+{
+  "name": "intelligent-service-dispatch-v10",
+  "version": "10.0.0",
+  "description": "Enterprise LCNC Service Dispatch & Resource Optimization Platform (Version 10)",
+  "main": "codebase/application/server.js",
+  "scripts": {
+    "start": "node codebase/application/server.js",
+    "test": "node codebase/application/test_v10.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  },
+  "author": "Rongqi Wei & Haoxi Yang (ITC6250 Fall 2026 \u2014 Northeastern University Toronto)"
+}

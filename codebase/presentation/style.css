@@ -52,7 +52,7 @@ header {
 }
 
 .header-top {
-    max-width: 980px;
+    max-width: 1020px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -73,7 +73,7 @@ header {
 
 .theme-btn:hover { background-color: rgba(255, 255, 255, 0.3); }
 
-main { max-width: 980px; margin: 20px auto; padding: 0 20px; }
+main { max-width: 1020px; margin: 20px auto; padding: 0 20px; }
 
 section {
     background: var(--bg-card);
@@ -82,6 +82,22 @@ section {
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+}
+
+.auth-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.auth-controls select {
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
 }
 
 .kpi-grid {
@@ -147,12 +163,13 @@ form { display: flex; flex-direction: column; gap: 10px; }
 input { padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-subtle); color: var(--text-primary); }
 button { padding: 10px 14px; background-color: var(--nu-red); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
 button:hover { background-color: var(--nu-red-hover); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 .secondary-btn { background-color: #6c757d; }
 .secondary-btn:hover { background-color: #5a6268; }
 .export-btn { background-color: #0f766e; padding: 8px 12px; font-size: 0.85rem; }
 .export-btn:hover { background-color: #115e59; }
 
-.project-card, .github-card {
+.project-card, .health-card {
     border: 1px solid var(--border-color);
     background: var(--bg-subtle);
     padding: 15px;
@@ -169,7 +186,6 @@ button:hover { background-color: var(--nu-red-hover); }
 }
 
 .card-content { flex: 1; min-width: 260px; }
-.github-card { border-left: 4px solid #333; }
 
 .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: bold; margin-right: 6px; margin-top: 6px; }
 .badge-ai { background-color: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
@@ -177,70 +193,27 @@ button:hover { background-color: var(--nu-red-hover); }
 .badge-weather { background-color: #fff8e1; color: #b45309; border: 1px solid #ffe082; }
 .badge-status { background-color: #f3e5f5; color: #4a148c; border: 1px solid #ce93d8; }
 .badge-sla { background-color: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+.badge-sec { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-.action-btns { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+.action-btns { display: flex; flex-direction: column; gap: 6px; min-width: 165px; }
 .advance-btn { background-color: #28a745; color: white; padding: 6px 10px; font-size: 0.85rem; }
 .edit-btn { background-color: #007bff; color: white; padding: 6px 10px; font-size: 0.85rem; }
+.anonymize-btn { background-color: #b45309; color: white; padding: 6px 10px; font-size: 0.85rem; }
 .delete-btn { background-color: #dc3545; color: white; padding: 6px 10px; font-size: 0.85rem; }
 
-/* V9 Feature: Semantic Dispatch Notes Drawer */
 .notes-drawer {
     margin-top: 12px;
     padding-top: 10px;
     border-top: 1px dashed var(--border-color);
 }
+.notes-drawer summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--nu-red); user-select: none; }
+.notes-list { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.note-item { background: var(--note-bg); padding: 8px 10px; border-radius: 4px; font-size: 0.84rem; border-left: 3px solid #64748b; }
+.note-meta { font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 2px; }
+.note-form { display: flex; flex-direction: row; gap: 8px; margin-top: 8px; }
+.note-form input { flex: 1; padding: 7px 10px; font-size: 0.85rem; }
+.note-form button { padding: 7px 12px; font-size: 0.84rem; background-color: #334155; }
 
-.notes-drawer summary {
-    cursor: pointer;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--nu-red);
-    user-select: none;
-}
-
-.notes-list {
-    list-style: none;
-    padding: 0;
-    margin: 10px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.note-item {
-    background: var(--note-bg);
-    padding: 8px 10px;
-    border-radius: 4px;
-    font-size: 0.84rem;
-    border-left: 3px solid #64748b;
-}
-
-.note-meta {
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    display: block;
-    margin-bottom: 2px;
-}
-
-.note-form {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    margin-top: 8px;
-}
-
-.note-form input {
-    flex: 1;
-    padding: 7px 10px;
-    font-size: 0.85rem;
-}
-
-.note-form button {
-    padding: 7px 12px;
-    font-size: 0.84rem;
-    background-color: #334155;
-}
-
-.metrics-bar { display: flex; gap: 15px; margin: 12px 0; font-size: 0.9rem; font-weight: bold; background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 10px; border-radius: 6px; flex-wrap: wrap; }
+.metrics-bar { display: flex; gap: 15px; margin: 12px 0; font-size: 0.88rem; font-weight: bold; background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 10px; border-radius: 6px; flex-wrap: wrap; }
 .logs-box { background: #161616; color: #00ff9d; font-family: monospace; font-size: 0.82rem; padding: 12px; border-radius: 6px; max-height: 220px; overflow-y: auto; }
 .log-err { color: #ff6b6b; }
