@@ -71,6 +71,6 @@ docker-compose up --build
 
 - **Make.com Scenario Blueprint:** `make_workflow_exports/make_scenario_blueprint_v10.json` (Import into Make.com → Scenarios → Import Blueprint)
 - **Airtable Data Seed:** `make_workflow_exports/airtable_dispatch_seed.csv` (Import into Airtable → Create Base → CSV)
-- **Live LCNC Workspace URL:** *(Add your Make.com / Airtable / Uizard share link here after publishing)*
+- **Live LCNC Workspace URL:** [Airtable Multi-Tenant Dispatch Workspace](https://airtable.com/invite/l?inviteId=invShwOAp42IiEScx&inviteToken=3ceb87a61b01692a27a7bf4b2eb1eaaa3cbbdbe3e858a124b404ce6187f827a8&utm_medium=email&utm_source=product_team&utm_content=transactional-alerts) (plus importable Make.com 6-node blueprint in `make_workflow_exports/make_scenario_blueprint_v10.json`)
 - **GitHub Repository URL:** [https://github.com/THESH1NE1/ITC6250-Service-Dispatch-Platform](https://github.com/THESH1NE1/ITC6250-Service-Dispatch-Platform)
 
